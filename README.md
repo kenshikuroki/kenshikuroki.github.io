@@ -7,7 +7,6 @@
 - **SEO Optimized**: Schema.org structured data and sitemap
 - **Dynamic Content**: Asynchronous data loading with JavaScript
 
-
 ## 🏗️ Tech Stack
 
 - **Frontend**: HTML5, CSS3, JavaScript (ES6+)
@@ -15,7 +14,6 @@
 - **Icons**: Font Awesome 6.7.2, Academicons
 - **Automation**: GitHub Actions
 - **Hosting**: GitHub Pages
-
 
 ## 📁 Project Structure
 
@@ -40,7 +38,6 @@
 ├── sitemap.xml                         # Automatically generated sitemap
 └── robots.txt                          # SEO configuration
 ```
-
 
 ## 🤖 Automation System
 
@@ -68,7 +65,6 @@ Automatically generates `sitemap.xml`:
 - Includes pages and data files
 - Updates on every push to the repository
 
-
 ## 🚀 Updates
 
 ### Adding Publications
@@ -83,8 +79,9 @@ Add new publications to `assets/data/publications.json`:
 }
 ```
 
-The script, `scripts/citation_updater.py`, will automatically retrieve additional information from INSPIRE-HEP.
-To update the data immediately, run the script manually from GitHub Actions with the dry run option set to false.
+This JSON file is the source of truth; the browser loads and renders its contents with JavaScript. The list is not copied into `index.html`. The script, `scripts/citation_updater.py`, retrieves citation metadata from INSPIRE-HEP. Its `arxiv_categories` field retains INSPIRE-HEP subject classifications for possible subject-based organization; it is not currently displayed.
+
+To update citations immediately, run the `Update Publications Citations` workflow manually with `dry_run` set to `false`. Set it to `true` to check for potential updates without changing the JSON, backups, or `changes_summary.md`. The script also supports `python scripts/citation_updater.py --dry-run` when run from the repository root.
 
 ### Adding Presentations
 
@@ -101,23 +98,23 @@ Add new presentations to `assets/data/presentations.json`:
 }
 ```
 
+This JSON file is the source of truth, and the browser displays its contents dynamically with JavaScript.
+
+`changelog.config.js` configures the git-cz CLI and is unrelated to the site's publication or presentation data.
 
 ## 📄 License
 
 This project is for personal use. Please contact before reusing code.
 
-
 ## 📞 Contact
 
 - **Email**: [k-kuroki-e23@eagle.sophia.ac.jp](mailto:k-kuroki-e23@eagle.sophia.ac.jp)
-
 
 ## 🧪 SEO Validation Checklist
 
 - Validate structured data in [Google Rich Results Test](https://search.google.com/test/rich-results).
 - Validate [sitemap.xml](sitemap.xml) after major content updates.
 - Ensure [robots.txt](robots.txt) points to the latest sitemap URL.
-
 
 ---
 
