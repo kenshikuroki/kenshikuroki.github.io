@@ -92,13 +92,15 @@
 
 
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <!-- Navigation -->
   <nav class="navbar navbar-expand-lg navbar-dark navbar-custom fixed-top">
     <div class="container">
       <a class="navbar-brand fw-bold d-flex align-items-center" href="#home">
         <img src="./assets/favicon/favicon-32x32.png" alt="KK Logo" width="32" height="32" class="me-2">
       </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="navbarNav">
@@ -112,7 +114,7 @@
     </div>
   </nav>
 
-  <main>
+  <main id="main-content">
 
 
   <!-- Hero Section -->
@@ -122,7 +124,7 @@
         <div class="col-lg-4 text-center mb-5 mb-lg-0">
           <picture>
             <source srcset="./assets/images/profile.webp" type="image/webp">
-            <img src="./assets/images/profile.jpg" alt="KK Profile" class="profile-img rounded-circle" width="200" height="200">
+            <img src="./assets/images/profile.jpg" alt="Portrait of Kenshi Kuroki" class="profile-img rounded-circle" width="200" height="200">
           </picture>
         </div>
 
@@ -130,31 +132,31 @@
           <h1 class="display-4 fw-bold mb-3">Kenshi KUROKI, Ph.D.</h1>
           <p class="mb-3 fs-3 hero-subtitle">Postdoctoral Researcher in Theoretical Nuclear Physics</p>
           <div class="links">
-            <a class="icon-link-xxl" href="https://orcid.org/0009-0002-1676-9140" title="ORCID" target="_blank" rel="noopener noreferrer">
+            <a class="icon-link-xxl" href="https://orcid.org/0009-0002-1676-9140" aria-label="ORCID" title="ORCID" target="_blank" rel="noopener noreferrer">
               <i class="ai ai-orcid"></i>
             </a>
             &nbsp;
             <a class="icon-link-xxl" href="https://scholar.google.co.jp/citations?user=ASx74NIAAAAJ&hl=en"
-              title="Google Scholar" target="_blank" rel="noopener noreferrer">
+              aria-label="Google Scholar" title="Google Scholar" target="_blank" rel="noopener noreferrer">
               <i class="ai ai-google-scholar"></i>
             </a>
             &nbsp;
-            <a class="icon-link-xxl" href="https://inspirehep.net/authors/2656506" title="INSPIRE-HEP"
+            <a class="icon-link-xxl" href="https://inspirehep.net/authors/2656506" aria-label="INSPIRE-HEP" title="INSPIRE-HEP"
               target="_blank" rel="noopener noreferrer">
               <i class="ai ai-inspire"></i>
             </a>
             &nbsp;
             <a class="icon-link-xxl" href="https://arxiv.org/search/?searchtype=author&query=Kuroki%2C+Kenshi"
-              title="arXiv" target="_blank" rel="noopener noreferrer">
+              aria-label="arXiv" title="arXiv" target="_blank" rel="noopener noreferrer">
               <i class="ai ai-arxiv"></i>
             </a>
             &nbsp;
-            <a class="icon-link-xxl" href="https://www.linkedin.com/in/kenshi-kuroki/" title="LinkedIn"
+            <a class="icon-link-xxl" href="https://www.linkedin.com/in/kenshi-kuroki/" aria-label="LinkedIn" title="LinkedIn"
               target="_blank" rel="noopener noreferrer">
               <i class="fa-brands fa-linkedin-in"></i>
             </a>
             &nbsp;
-            <a class="icon-link-xxl" href="https://github.com/kenshikuroki" title="GitHub" target="_blank" rel="noopener noreferrer">
+            <a class="icon-link-xxl" href="https://github.com/kenshikuroki" aria-label="GitHub" title="GitHub" target="_blank" rel="noopener noreferrer">
               <i class="fab fa-github"></i>
             </a>
           </div>
@@ -387,8 +389,8 @@
         <p class="muted-text">The full publication list is stored in JSON and requires JavaScript to display. Enable JavaScript to view the complete list, or visit my <a href="https://inspirehep.net/authors/2656506" target="_blank" rel="noopener noreferrer">INSPIRE-HEP</a>, <a href="https://scholar.google.co.jp/citations?user=ASx74NIAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer">Google Scholar</a>, or <a href="https://arxiv.org/search/?searchtype=author&amp;query=Kuroki%2C+Kenshi" target="_blank" rel="noopener noreferrer">arXiv</a> profile.</p>
       </noscript>
       <!-- Loading indicator -->
-      <div id="publications-loading" class="text-center mb-4">
-        <div class="spinner-border text-primary" role="status">
+      <div id="publications-loading" class="text-center mb-4" role="status" aria-live="polite" aria-atomic="true">
+        <div class="spinner-border text-primary" aria-hidden="true">
           <span class="visually-hidden">Loading...</span>
         </div>
         <p class="mt-2 muted-text">Loading publications...</p>
@@ -407,8 +409,8 @@
         <p class="muted-text">The full presentation list is stored in JSON and requires JavaScript to display. Enable JavaScript to view the complete list, or browse my research profiles on <a href="https://inspirehep.net/authors/2656506" target="_blank" rel="noopener noreferrer">INSPIRE-HEP</a> or <a href="https://scholar.google.co.jp/citations?user=ASx74NIAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer">Google Scholar</a>.</p>
       </noscript>
       <!-- Loading indicator -->
-      <div id="presentations-loading" class="text-center mb-4">
-        <div class="spinner-border text-primary" role="status">
+      <div id="presentations-loading" class="text-center mb-4" role="status" aria-live="polite" aria-atomic="true">
+        <div class="spinner-border text-primary" aria-hidden="true">
           <span class="visually-hidden">Loading...</span>
         </div>
         <p class="mt-2 muted-text">Loading presentations...</p>

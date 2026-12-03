@@ -33,6 +33,19 @@ body {
   margin: 0;
   padding: 0;
 }
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1100;
+  padding: 0.5rem 1rem;
+  color: var(--text-light);
+  background: var(--bg-card);
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
 h1,
 h2,
 h3,
