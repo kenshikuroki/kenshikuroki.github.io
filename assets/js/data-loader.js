@@ -192,6 +192,8 @@ class EnhancedDataLoader {
 
 // Initialize data loader when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('publications-loading')?.removeAttribute('hidden');
+  document.getElementById('presentations-loading')?.removeAttribute('hidden');
   const dataLoader = new EnhancedDataLoader();
   dataLoader.loadData();
 });
