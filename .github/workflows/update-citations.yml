@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 'Dry run mode (no commit)'
+        description: 'Dry run mode (no data files changed)'
         required: false
         default: 'false'
         type: choice
@@ -20,6 +20,8 @@ jobs:
   update-citations:
     runs-on: ubuntu-latest
     timeout-minutes: 120  # 2時間のタイムアウト
+    env:
+      DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
 
     permissions:
       contents: write  # リポジトリへの書き込み権限
@@ -59,6 +61,7 @@ jobs:
         echo "Required files verified"
 
     - name: Create backup
+      if: env.DRY_RUN != 'true'
       run: |
         mkdir -p assets/data/backups
         cp assets/data/publications.json assets/data/backups/publications_backup_$(date +%Y%m%d_%H%M%S).json
@@ -70,7 +73,11 @@ jobs:
         set -e
         echo "Starting citation update..."
         mkdir -p assets/data/log
-        python scripts/citation_updater.py > assets/data/log/update_log.txt 2>&1
+        if [ "$DRY_RUN" = "true" ]; then
+          python scripts/citation_updater.py --dry-run > assets/data/log/update_log.txt 2>&1
+        else
+          python scripts/citation_updater.py > assets/data/log/update_log.txt 2>&1
+        fi
         echo "update_success=true" >> $GITHUB_OUTPUT
         echo "Citation update completed successfully"
 
@@ -166,8 +173,16 @@ jobs:
       run: |
         echo "## Citation Update Summary" >> $GITHUB_STEP_SUMMARY
         echo "- **Status**: ${{ steps.update.outputs.update_success == 'true' && '✅ Success' || '❌ Failed' }}" >> $GITHUB_STEP_SUMMARY
-        echo "- **Changes**: ${{ steps.changes.outputs.has_changes == 'true' && '📝 Changes detected and committed' || '📋 No changes' }}" >> $GITHUB_STEP_SUMMARY
-        echo "- **Dry Run**: ${{ github.event.inputs.dry_run == 'true' && '🧪 Yes (no commit)' || '🚀 No (live run)' }}" >> $GITHUB_STEP_SUMMARY
+        if [ "$DRY_RUN" = "true" ]; then
+          echo "- **Dry Run**: Yes (no JSON, backup, or summary files written)" >> $GITHUB_STEP_SUMMARY
+          if grep -q '^CITATION_WOULD_UPDATE_COUNT=' assets/data/log/update_log.txt; then
+            WOULD_UPDATE_COUNT=$(grep '^CITATION_WOULD_UPDATE_COUNT=' assets/data/log/update_log.txt | cut -d= -f2)
+            echo "- **Would update**: $WOULD_UPDATE_COUNT publications" >> $GITHUB_STEP_SUMMARY
+          fi
+        else
+          echo "- **Changes**: ${{ steps.changes.outputs.has_changes == 'true' && '📝 Changes detected and committed' || '📋 No changes' }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Dry Run**: No (live run)" >> $GITHUB_STEP_SUMMARY
+        fi
         echo "- **Timestamp**: $(date)" >> $GITHUB_STEP_SUMMARY
 
         if [ -f "assets/data/log/update_log.txt" ]; then

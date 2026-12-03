@@ -4,6 +4,7 @@ Enhanced INSPIRE-HEP Metadata Updater
 INSPIRE-HEPから包括的な論文情報を取得してpublications.jsonを更新します
 """
 
+import argparse
 import requests
 import json
 import time
@@ -183,6 +184,7 @@ class EnhancedCitationUpdater:
     arxiv_eprints = metadata.get('arxiv_eprints', [])
     if arxiv_eprints:
       result['arxiv_id'] = arxiv_eprints[0].get('value', '')
+      # Retain this for future subject-based organization; it is not currently rendered.
       result['arxiv_categories'] = arxiv_eprints[0].get('categories', [])
     # DOI
     dois = metadata.get('dois', [])
@@ -223,7 +225,7 @@ class EnhancedCitationUpdater:
         updated_pub[key] = value
       elif key in update_if_empty and (not updated_pub.get(key) or updated_pub.get(key) == ''):
         updated_pub[key] = value
-      elif key == 'categories' and value:
+      elif key == 'arxiv_categories' and value:
         updated_pub[key] = value
       elif key == 'urls' and value:
         updated_pub[key] = value
@@ -256,7 +258,7 @@ class EnhancedCitationUpdater:
     publication['links'] = links
     return publication
 
-  def update_publications(self, backup=True) -> bool:
+  def update_publications(self, backup=True, dry_run=False) -> bool:
     """publications.jsonを更新"""
     if not self.json_path.exists():
       print(f"File not found: {self.json_path}")
@@ -268,7 +270,7 @@ class EnhancedCitationUpdater:
     except Exception as e:
       print(f"Failed to read JSON file: {e}")
       return False
-    if backup:
+    if backup and not dry_run:
       backup_path = self.json_path.with_suffix(self.json_path.suffix + '.bak')
       try:
         shutil.copy2(self.json_path, backup_path)
@@ -298,6 +300,8 @@ class EnhancedCitationUpdater:
           new_val = updated_pub.get(key, '')
           if old_val != new_val and new_val:
             changes.append(f"{key}: updated")
+        if pub.get('arxiv_categories', []) != updated_pub.get('arxiv_categories', []):
+          changes.append('arxiv_categories: updated')
         if changes:
           updated_pub['last_updated'] = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
           publications[i] = updated_pub
@@ -313,23 +317,29 @@ class EnhancedCitationUpdater:
       # API制限対策
       time.sleep(2)
 
-    # ワークフローのコミットメッセージ用に変更サマリーを出力
-    summary_path = Path('changes_summary.md')
-    try:
-      with open(summary_path, 'w', encoding='utf-8') as f:
-        f.write("## Updated Publications\n\n")
-        if change_summaries:
-          f.write("\n".join(change_summaries) + "\n")
-        else:
-          f.write("No changes detected.\n")
-    except Exception as e:
-      print(f"Failed to write change summary: {e}")
+    if not dry_run:
+      # ワークフローのコミットメッセージ用に変更サマリーを出力
+      summary_path = Path('changes_summary.md')
+      try:
+        with open(summary_path, 'w', encoding='utf-8') as f:
+          f.write("## Updated Publications\n\n")
+          if change_summaries:
+            f.write("\n".join(change_summaries) + "\n")
+          else:
+            f.write("No changes detected.\n")
+      except Exception as e:
+        print(f"Failed to write change summary: {e}")
 
     total_publications = len(publications)
     failure_rate = (failed_count / total_publications) if total_publications else 0.0
     if failure_rate >= 0.5:
       print(f"High failure rate detected: {failed_count}/{total_publications} ({failure_rate:.1%})")
       return False
+
+    if dry_run:
+      print(f"CITATION_WOULD_UPDATE_COUNT={updated_count}")
+      print("Dry run: no JSON, backup, or summary files were written.")
+      return True
 
     # 更新されたJSONを保存
     try:
@@ -355,10 +365,6 @@ class EnhancedCitationUpdater:
         publications = json.load(f)
       total_citations = sum(pub.get('citations', 0) for pub in publications)
       with_inspire_id = sum(1 for pub in publications if pub.get('inspire_id'))
-      categories = {}
-      for pub in publications:
-        for cat in pub.get('categories', []):
-          categories[cat] = categories.get(cat, 0) + 1
       return {
         'total_publications': len(publications),
         'total_citations': total_citations,
@@ -371,6 +377,14 @@ class EnhancedCitationUpdater:
       return {}
 
 def main():
+  parser = argparse.ArgumentParser(description="Update INSPIRE-HEP citation metadata.")
+  parser.add_argument(
+    '--dry-run',
+    action='store_true',
+    help="Fetch and compare metadata without writing JSON, backup, or summary files."
+  )
+  args = parser.parse_args()
+
   print("Enhanced INSPIRE-HEP Metadata Updater")
   print("=" * 50)
   updater = EnhancedCitationUpdater()
@@ -380,7 +394,7 @@ def main():
   for key, value in report.items():
     print(f"  {key}: {value}")
   print("\nStarting update...")
-  success = updater.update_publications()
+  success = updater.update_publications(dry_run=args.dry_run)
   if success:
     print("\n🎉 Update completed successfully!")
     # 更新後のレポート
