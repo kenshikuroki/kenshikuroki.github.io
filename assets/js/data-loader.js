@@ -190,11 +190,8 @@ class EnhancedDataLoader {
   }
 }
 
-// Global variable for access from HTML
-let dataLoader;
-
 // Initialize data loader when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
-  dataLoader = new EnhancedDataLoader();
+  const dataLoader = new EnhancedDataLoader();
   dataLoader.loadData();
 });
